@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101419">
+  <meta name="description" content="FourierEpicycle is an offline complex DFT epicycle drawing, harmonic truncation, and pen-plotter export studio for InnovArt 2027.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>FourierEpicycle</title>
+  <link rel="icon" href="assets/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="src/fourierepicycle_engine.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#epicycleCanvas">Skip to the drawing canvas</a>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-block">
+        <img src="assets/icon-192.png" width="44" height="44" alt="" aria-hidden="true">
+        <h1>FourierEpicycle</h1>
+      </div>
+      <div class="header-actions">
+        <span class="offline-pill" id="offlineState">Local engine</span>
+        <button class="quiet-button" id="themeToggle" type="button" aria-pressed="true">Light theme</button>
+      </div>
+    </header>
+
+    <main class="studio-layout">
+      <section class="stage-panel" aria-labelledby="artworkTitle">
+        <div class="stage-heading-row">
+          <h2 id="artworkTitle">Classic 5-Pointed Geometric Star</h2>
+          <div class="state-badges" aria-label="Current transform state">
+            <span id="harmonicBadge">K 32 / 192</span>
+            <span id="parsevalBadge">Parseval 0</span>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="epicycleCanvas" tabindex="0" aria-label="Animated rotating epicycle chain and pen trace. Use the phase slider or arrow keys to scrub time."></canvas>
+        </div>
+
+        <div class="transport-panel" aria-label="Animation controls">
+          <button class="primary-button" id="playPause" type="button" aria-pressed="true">Pause</button>
+          <label class="range-control phase-control" for="phaseSlider">
+            <span>Phase scrubber t</span>
+            <output id="phaseOut" for="phaseSlider">0.000</output>
+          </label>
+          <input id="phaseSlider" type="range" min="0" max="999" step="1" value="0">
+          <label class="range-control speed-control" for="speedControl">
+            <span>Playback speed</span>
+            <output id="speedOut" for="speedControl">0.35x</output>
+          </label>
+          <input id="speedControl" type="range" min="0.05" max="8" step="0.05" value="0.35">
+        </div>
+
+        <div class="metrics-grid" aria-label="Mathematical measurements">
+          <article class="metric-card">
+            <span>Energy captured</span>
+            <strong id="metricEnergy">0 percent</strong>
+          </article>
+          <article class="metric-card">
+            <span>RMS error</span>
+            <strong id="metricRms">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Max point error</span>
+            <strong id="metricMaxError">0</strong>
+          </article>
+          <article class="metric-card">
+            <span>Path length</span>
+            <strong id="metricLength">0 mm</strong>
+          </article>
+          <article class="metric-card">
+            <span>Signed area</span>
+            <strong id="metricArea">0 mm2</strong>
+          </article>
+          <article class="metric-card">
+            <span>Parseval error</span>
+            <strong id="metricParseval">0</strong>
+          </article>
+        </div>
+      </section>
+
+      <aside class="control-panel" aria-label="Studio controls">
+        <section class="control-section" aria-labelledby="contourHeading">
+          <h2 id="contourHeading">Contour</h2>
+          <label class="field-label" for="presetSelect">Curated preset</label>
+          <select id="presetSelect"></select>
+
+          <label class="range-control" for="sampleCount">
+            <span>Uniform samples N</span>
+            <output id="sampleCountOut" for="sampleCount">192</output>
+          </label>
+          <input id="sampleCount" type="range" min="8" max="4096" step="8" value="192">
+
+          <label class="range-control" for="harmonicCount">
+            <span>Harmonic count K</span>
+            <output id="harmonicCountOut" for="harmonicCount">32</output>
+          </label>
+          <input id="harmonicCount" type="range" min="1" max="192" step="1" value="32">
+        </section>
+
+        <section class="control-section" aria-labelledby="drawingHeading">
+          <h2 id="drawingHeading">Draw your own loop</h2>
+          <div class="button-row">
+            <button class="primary-button" id="drawModeButton" type="button" aria-pressed="false">Start drawing</button>
+            <button class="quiet-button" id="cancelDrawingButton" type="button">Cancel stroke</button>
+          </div>
+        </section>
+
+        <section class="control-section" aria-labelledby="layersHeading">
+          <h2 id="layersHeading">Visible layers</h2>
+          <label class="check-row" for="showCircles">
+            <input id="showCircles" type="checkbox" checked>
+            <span>Epicycle circles</span>
+          </label>
+          <label class="check-row" for="showArms">
+            <input id="showArms" type="checkbox" checked>
+            <span>Rotating arms</span>
+          </label>
+          <label class="check-row" for="showOriginal">
+            <input id="showOriginal" type="checkbox" checked>
+            <span>Original contour</span>
+          </label>
+        </section>
+
+        <section class="control-section" aria-labelledby="exportsHeading">
+          <h2 id="exportsHeading">Local exports</h2>
+          <div class="export-grid">
+            <button type="button" id="exportSvg">SVG plot</button>
+            <button type="button" id="exportCsv">CSV tables</button>
+            <button type="button" id="exportMarkdown">Markdown brief</button>
+            <button type="button" id="exportJson">JSON workspace</button>
+            <button type="button" id="importJson">Import JSON</button>
+            <button type="button" id="printStudio">Print studio</button>
+          </div>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </section>
+
+        <section class="control-section status-section" aria-labelledby="statusHeading">
+          <h2 id="statusHeading">Studio status</h2>
+          <p id="statusMessage" role="status" aria-live="polite">Ready.</p>
+        </section>
+      </aside>
+
+      <section class="spectrum-panel" aria-labelledby="spectrumHeading">
+        <div class="stage-heading-row">
+          <h2 id="spectrumHeading">Harmonic spectrum and truncation curve</h2>
+          <div class="legend-row" aria-label="Chart legend">
+            <span><i class="legend-swatch swatch-amplitude"></i>Amplitude</span>
+            <span><i class="legend-swatch swatch-energy"></i>Energy</span>
+            <span><i class="legend-swatch swatch-error"></i>Error</span>
+          </div>
+        </div>
+        <canvas id="spectrumCanvas" tabindex="0" aria-label="Bar chart of harmonic amplitudes and line chart of cumulative Parseval energy plus reconstruction error versus K."></canvas>
+      </section>
+    </main>
+  </div>
+  <noscript>FourierEpicycle needs JavaScript because every transform, drawing, validation, and export runs locally in the browser.</noscript>
+</body>
+</html>
