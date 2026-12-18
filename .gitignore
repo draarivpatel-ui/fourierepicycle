@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+.shots/
+npm-debug.log*
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
