@@ -1,0 +1,15 @@
+{
+  "name": "fourierepicycle-innovart",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first complex DFT epicycle drawing, harmonic truncation, and pen-plotter SVG studio for InnovArt 2027",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test tests/fourierepicycle.test.mjs",
+    "check": "node --check src/fourierepicycle_engine.js && node --check src/app.js && node --check sw.js && node --check tools/generate-icons.js && node --check tools/check-hygiene.js && node --check tests/fourierepicycle.test.mjs",
+    "icons": "node tools/generate-icons.js",
+    "hygiene": "node tools/check-hygiene.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
