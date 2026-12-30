@@ -88,3 +88,7 @@ The engine computes both sides independently in floating point and exposes the a
 ## Privacy and network behavior
 
 The studio has no analytics, remote fonts, CDN assets, external API calls, or third-party packages. Exports are generated as local Blob downloads. Workspace persistence uses the browser's own localStorage on the same device.
+
+## AI assistance
+
+AI coding tools wrote most of the code and tests.
